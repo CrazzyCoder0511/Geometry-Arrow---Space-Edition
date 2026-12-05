@@ -10,9 +10,9 @@ const timerValue = document.querySelector('#timerValue');
 const progressFill = document.querySelector('#progressFill');
 const resultStatus = document.querySelector('#resultStatus');
 const resultCopy = document.querySelector('#resultCopy');
-
+const fullscreenButton = document.querySelector('#fullscreenButton');
 const TAU = Math.PI * 2;
-const GAME_LENGTH = 180;
+
 let width = 960;
 let height = 520;
 let dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -121,7 +121,7 @@ function spawnObstacle(x = width + 100) {
   const obstacleTooClose = obstacles.some((obstacle) => obstacle.x > -130 && Math.abs(obstacle.x - x) < minimumSpawnGap);
   if (obstacleTooClose) return false;
 
-  const difficulty = Math.min(elapsed / GAME_LENGTH, 1);
+  const difficulty = 1 - Math.exp(-elapsed / 140);
   const pattern = obstaclePatterns[patternIndex % obstaclePatterns.length];
   patternIndex += 1;
   const gap = Math.max(pattern.gapRatio * height - difficulty * 28, 94);
@@ -182,8 +182,17 @@ function update(dt) {
   particles.forEach((particle) => { particle.x -= speed * 0.65 * dt; particle.life -= dt; particle.size *= 0.99; });
   particles = particles.filter((particle) => particle.life > 0);
 
-  if (rocket.y < 0.045 || rocket.y > 0.955 || collides()) endGame(false);
-  if (elapsed >= GAME_LENGTH) endGame(true);
+  const ceiling = 0.045;
+  const floor = 0.955;
+  if (rocket.y < ceiling) {
+    rocket.y = ceiling;
+    rocket.vy = Math.max(rocket.vy, 0);
+  }
+  if (rocket.y > floor) {
+    rocket.y = floor;
+    rocket.vy = Math.min(rocket.vy, 0);
+  }
+  if (collides()) endGame(false);
   updateHud();
 }
 
@@ -212,12 +221,12 @@ function collides() {
 function updateHud() {
   distanceValue.textContent = String(Math.floor(distance)).padStart(4, '0');
   finalDistance.textContent = String(Math.floor(distance)).padStart(4, '0');
-  const remaining = Math.max(0, Math.ceil(GAME_LENGTH - elapsed));
-  const mins = Math.floor(remaining / 60).toString().padStart(2, '0');
-  const secs = (remaining % 60).toString().padStart(2, '0');
+  const elapsedSeconds = Math.floor(elapsed);
+  const mins = Math.floor(elapsedSeconds / 60).toString().padStart(2, '0');
+  const secs = (elapsedSeconds % 60).toString().padStart(2, '0');
   timerValue.textContent = `${mins}:${secs}`;
-  timerValue.classList.toggle('urgent', remaining <= 20 && gameState === 'playing');
-  progressFill.style.width = `${Math.min((elapsed / GAME_LENGTH) * 100, 100)}%`;
+  timerValue.classList.remove('urgent');
+  progressFill.style.width = '100%';
 }
 
 function draw() {
@@ -429,8 +438,24 @@ function boostRocket() {
 }
 
 function setBoost(value) { if (gameState === 'playing') boostHeld = value; }
+async function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    await document.documentElement.requestFullscreen();
+  } else {
+    await document.exitFullscreen();
+  }
+}
+
+function updateFullscreenButton() {
+  const active = Boolean(document.fullscreenElement);
+  fullscreenButton.innerHTML = `<span aria-hidden="true">${active ? '⛶' : '⛶'}</span> ${active ? 'EXIT FULL SCREEN' : 'FULL SCREEN'}`;
+  fullscreenButton.setAttribute('aria-label', active ? 'Exit fullscreen mode' : 'Enter fullscreen mode');
+}
+
 startButton.addEventListener('click', startGame);
 restartButton.addEventListener('click', startGame);
+fullscreenButton.addEventListener('click', () => toggleFullscreen().catch(() => {}));
+document.addEventListener('fullscreenchange', updateFullscreenButton);
 window.addEventListener('keydown', (event) => { if (event.code === 'Space' || event.code === 'ArrowUp') { event.preventDefault(); if (gameState === 'ready' || gameState === 'complete' || gameState === 'crashed') startGame(); else if (!event.repeat) boostRocket(); } });
 window.addEventListener('keyup', (event) => { if (event.code === 'Space' || event.code === 'ArrowUp') setBoost(false); });
 canvas.addEventListener('pointerdown', () => { if (gameState === 'ready' || gameState === 'complete' || gameState === 'crashed') startGame(); else boostRocket(); });

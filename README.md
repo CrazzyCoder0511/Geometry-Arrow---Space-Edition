@@ -1,19 +1,30 @@
-# Geo Arrow // Space Run
 
-A frontend-only endless space runner for a school space and technology event.
+# Geometry Arrow | Space Run
 
-## Run it locally
+Geometry Arrow is an endless space runner built for a school space and technology event. Hold to boost, release to drop, and see how far you can fly as the hazards speed up and the obstacles get tougher.
 
-No Node.js or backend is required.
+## Play locally
 
-Open `index.html` directly in a browser. You can also right-click it in VS Code or Cursor and choose **Open with Default Browser**.
+1. Clone this repository or choose **Code → Download ZIP** on GitHub and extract it.
+2. Open `index.html` in your browser. Keep the rest of the project files in the same folder structure.
 
-The Vite setup in `package.json` is optional; it is not required to play the static version.
+The Vite setup in `package.json` is optional for the static version.
 
 ## Controls
 
-- Hold `Space` or `Arrow Up` to boost upward.
-- Click/tap and hold the game area to boost.
-- Release to drop between the hazards.
+| Input | Action |
+| Hold **Space** or **↑** or **LMB** | Boost upward |
+| Release | Drop to dodge hazards |
 
-The run is one endless level with a 3-minute timer. Distance is measured in meters, and the hazard speed increases gradually as the flight continues.
+## How it works
+
+- Fly through one endless level and dodge obstacles for as long as you can.
+- Track your run with an elapsed-time counter and distance measured in meters.
+- As the run continues, hazards move faster and obstacles get tougher.
+
+## Project structure
+
+- `index.html` — game page
+- `src/main.js` — game logic
+- `src/style.css` — game styling
+- `package.json` — optional Vite setup

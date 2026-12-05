@@ -15,24 +15,28 @@
             <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
             <div>
               <div class="eyebrow">MISSION CONTROL <span class="live-dot"></span></div>
-              <h1>GEO ARROW <em>//</em> SPACE RUN</h1>
+              <h1>GEOMETRY ARROW <em>|</em> SPACE RUN</h1>
             </div>
           </div>
-          <div class="header-chip"><span class="chip-dot"></span> SOLO FLIGHT</div>
+          <div class="header-actions">
+            <button class="fullscreen-btn" id="fullscreenButton" type="button" aria-label="Enter fullscreen mode"><span aria-hidden="true">⛶</span> FULL SCREEN</button>
+            <div class="header-chip"><span class="chip-dot"></span> SOLO FLIGHT</div>
+          </div>
         </header>
 
         <div class="hud">
           <div class="hud-block distance-block">
             <div class="hud-label">DISTANCE</div>
             <div class="hud-value"><span id="distanceValue">0000</span><small> m</small></div>
+            <div class="best-score"><span>BEST</span><strong id="highScoreValue">0000</strong><small> m</small></div>
           </div>
           <div class="progress-wrap" aria-hidden="true">
             <div class="progress-line"><div class="progress-fill" id="progressFill"></div></div>
-            <div class="progress-meta"><span>LAUNCH</span><span>ENDLESS SECTOR</span><span>03:00 LIMIT</span></div>
+            <div class="progress-meta"><span>LAUNCH</span><span>ENDLESS SECTOR</span><span>LIVE FLIGHT</span></div>
           </div>
           <div class="hud-block timer-block">
-            <div class="hud-label">TIME REMAINING</div>
-            <div class="hud-value timer-value" id="timerValue">03:00</div>
+            <div class="hud-label">TIME ELAPSED</div>
+            <div class="hud-value timer-value" id="timerValue">00:00</div>
           </div>
         </div>
 
@@ -45,7 +49,7 @@
               <div class="panel-kicker"><span class="kicker-line"></span> ONE LEVEL / 180 SECONDS <span class="kicker-line"></span></div>
               <div class="rocket-badge">✦</div>
               <h2>ENTER THE<br /><span>NEBULA</span></h2>
-              <p>Guide your rocket through the deep-space course.<br />How far can you make it before the clock hits zero?</p>
+              <p>Guide your rocket through the deep-space course.<br />How far can you make it through the endless sector?</p>
               <button class="primary-btn" id="startButton"><span>START MISSION</span><b>↗</b></button>
               <div class="controls"><span class="keycap">SPACE</span><span class="or">or</span><span class="keycap">CLICK / TAP</span><span class="control-copy">to boost upward</span></div>
             </div>
@@ -56,6 +60,7 @@
               <div class="panel-kicker"><span class="kicker-line"></span> FLIGHT REPORT <span class="kicker-line"></span></div>
               <div class="result-status" id="resultStatus">MISSION COMPLETE</div>
               <div class="final-distance"><span id="finalDistance">0000</span><small> M</small></div>
+              <div class="result-best">BEST RUN <strong id="resultBestDistance">0000 M</strong></div>
               <p id="resultCopy">You crossed the sector before the clock ran out.</p>
               <button class="primary-btn" id="restartButton"><span>FLY AGAIN</span><b>↻</b></button>
             </div>
