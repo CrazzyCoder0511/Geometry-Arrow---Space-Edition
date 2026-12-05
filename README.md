@@ -27,4 +27,4 @@ The Vite setup in `package.json` is optional for the static version.
 - `index.html` — game page
 - `src/main.js` — game logic
 - `src/style.css` — game styling
-- `package.json` — optional Vite setup
+- `package.json` — optional Vite setup for npm
