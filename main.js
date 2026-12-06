@@ -8,10 +8,13 @@ const distanceValue = document.querySelector('#distanceValue');
 const finalDistance = document.querySelector('#finalDistance');
 const timerValue = document.querySelector('#timerValue');
 const progressFill = document.querySelector('#progressFill');
+const highScoreValue = document.querySelector('#highScoreValue');
+const resultBestDistance = document.querySelector('#resultBestDistance');
 const resultStatus = document.querySelector('#resultStatus');
 const resultCopy = document.querySelector('#resultCopy');
 const fullscreenButton = document.querySelector('#fullscreenButton');
 const TAU = Math.PI * 2;
+const HIGH_SCORE_KEY = 'geo-arrow-space-high-score';
 
 let width = 960;
 let height = 520;
@@ -30,19 +33,41 @@ let obstacles = [];
 let planets = [];
 let patternIndex = 0;
 let nextObstacleId = 0;
+let highScore = loadHighScore();
 
 const obstaclePatterns = [
   { type: 'gate', center: 0.50, gapRatio: 0.46 },
   { type: 'spike', edge: 'top', heightRatio: 0.19 },
-  { type: 'gate', center: 0.38, gapRatio: 0.43 },
+  { type: 'gate', center: 0.38, gapRatio: 0.39 },
   { type: 'asteroid', y: 0.68, radius: 26 },
   { type: 'spike', edge: 'bottom', heightRatio: 0.2 },
-  { type: 'gate', center: 0.62, gapRatio: 0.40 },
+  { type: 'spike', edge: 'top', heightRatio: 0.22 },
+  { type: 'gate', center: 0.62, gapRatio: 0.36 },
+  { type: 'spacer' },
   { type: 'laser', center: 0.42, heightRatio: 0.31 },
   { type: 'asteroid', y: 0.32, radius: 29 },
+  { type: 'gate', center: 0.52, gapRatio: 0.34 },
+  { type: 'spike', edge: 'bottom', heightRatio: 0.23 },
+  { type: 'laser', center: 0.64, heightRatio: 0.34 },
 ];
 
 const rocket = { x: 0.2, y: 0.5, vy: 0, tilt: 0, trailClock: 0 };
+
+function loadHighScore() {
+  try {
+    return Number(localStorage.getItem(HIGH_SCORE_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveHighScore(value) {
+  try {
+    localStorage.setItem(HIGH_SCORE_KEY, String(Math.floor(value)));
+  } catch {
+    // The game still works if private browsing blocks localStorage.
+  }
+}
 
 function resize() {
   const rect = canvas.getBoundingClientRect();
@@ -106,7 +131,12 @@ function startGame() {
 function endGame(completed) {
   gameState = completed ? 'complete' : 'crashed';
   boostHeld = false;
+  if (distance > highScore) {
+    highScore = distance;
+    saveHighScore(highScore);
+  }
   finalDistance.textContent = String(Math.floor(distance)).padStart(4, '0');
+  resultBestDistance.textContent = `${String(Math.floor(highScore)).padStart(4, '0')} M`;
   resultStatus.textContent = completed ? 'MISSION COMPLETE' : 'SIGNAL LOST';
   resultStatus.classList.toggle('danger', !completed);
   resultCopy.textContent = completed
@@ -124,17 +154,17 @@ function spawnObstacle(x = width + 100) {
   const difficulty = 1 - Math.exp(-elapsed / 140);
   const pattern = obstaclePatterns[patternIndex % obstaclePatterns.length];
   patternIndex += 1;
-  const gap = Math.max(pattern.gapRatio * height - difficulty * 28, 94);
+  const gap = pattern.gapRatio ? Math.max(pattern.gapRatio * height - difficulty * 28, 94) : 0;
   const center = pattern.center ?? 0.5;
 
   if (pattern.type === 'gate') {
-    obstacles.push({ id: nextObstacleId++, type: 'gate', x, gapY: center * height, gap, w: 48 });
+    obstacles.push({ id: nextObstacleId++, type: 'gate', x, gapY: center * height, gap, w: 50 });
   } else if (pattern.type === 'spike') {
     obstacles.push({ id: nextObstacleId++, type: 'spike', x, y: pattern.edge === 'top' ? 0 : height - 42, edge: pattern.edge, w: 70, h: pattern.heightRatio * height + difficulty * 25 });
   } else if (pattern.type === 'asteroid') {
     obstacles.push({ id: nextObstacleId++, type: 'asteroid', x, y: pattern.y * height, r: pattern.radius + difficulty * 5, spin: 0 });
   } else if (pattern.type === 'laser') {
-    obstacles.push({ id: nextObstacleId++, type: 'laser', x, y: center * height, w: 22, h: pattern.heightRatio * height + difficulty * 30, phase: 0 });
+    obstacles.push({ id: nextObstacleId++, type: 'laser', x, y: center * height, w: 30, h: pattern.heightRatio * height + difficulty * 30, phase: 0 });
   }
   return true;
 }
@@ -154,16 +184,16 @@ function update(dt) {
   distance += distancePerSecond * dt;
   scroll += speed * dt;
   spawnClock += dt;
-  const spawnEvery = Math.max(0.62, 1.1 - elapsed / 600);
+  const spawnEvery = Math.max(0.5, 0.95 - elapsed / 500);
   if (spawnClock > spawnEvery) {
     spawnClock = 0;
     spawnObstacle();
   }
 
   const waveVelocity = boostHeld ? -0.78 : 0.78;
-  rocket.vy += (waveVelocity - rocket.vy) * Math.min(dt * 22, 1);
+  rocket.vy += (waveVelocity - rocket.vy) * Math.min(dt * 14, 1);
   rocket.y += rocket.vy * dt;
-  rocket.tilt += (((boostHeld ? -0.6 : 0.6) - rocket.tilt)) * Math.min(dt * 14, 1);
+  rocket.tilt += (((boostHeld ? -0.9 : 0.9) - rocket.tilt)) * Math.min(dt * 8, 1);
   rocket.trailClock += dt;
   if (rocket.trailClock > 0.035) {
     rocket.trailClock = 0;
@@ -221,6 +251,7 @@ function collides() {
 function updateHud() {
   distanceValue.textContent = String(Math.floor(distance)).padStart(4, '0');
   finalDistance.textContent = String(Math.floor(distance)).padStart(4, '0');
+  highScoreValue.textContent = String(Math.floor(Math.max(highScore, distance))).padStart(4, '0');
   const elapsedSeconds = Math.floor(elapsed);
   const mins = Math.floor(elapsedSeconds / 60).toString().padStart(2, '0');
   const secs = (elapsedSeconds % 60).toString().padStart(2, '0');
@@ -342,8 +373,6 @@ function drawGate(o) {
 
 function drawSpike(o) {
   const color = '#ff3f56';
-  ctx.fillStyle = 'rgba(132, 15, 40, .58)';
-  ctx.fillRect(o.x, o.edge === 'top' ? 0 : height - o.h, o.w, o.h);
   ctx.fillStyle = color; ctx.shadowBlur = 18; ctx.shadowColor = color;
   ctx.beginPath();
   if (o.edge === 'top') { ctx.moveTo(o.x, 0); ctx.lineTo(o.x + o.w, 0); ctx.lineTo(o.x + o.w / 2, o.h); }
@@ -385,7 +414,7 @@ function drawLaser(o) {
   ctx.beginPath(); ctx.moveTo(o.x, o.y - o.h / 2); ctx.lineTo(o.x, o.y + o.h / 2); ctx.stroke(); clearGlow();
   ctx.strokeStyle = 'rgba(255, 226, 230, .8)'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(o.x, o.y - o.h / 2 + 10); ctx.lineTo(o.x, o.y + o.h / 2 - 10); ctx.stroke();
-  ctx.fillStyle = '#ffb9c1';
+  ctx.fillStyle = '#f795a0';
   ctx.beginPath(); ctx.moveTo(o.x - 9, o.y - o.h / 2 - 4); ctx.lineTo(o.x, o.y - o.h / 2 - 13); ctx.lineTo(o.x + 9, o.y - o.h / 2 - 4); ctx.lineTo(o.x + 9, o.y - o.h / 2 + 5); ctx.lineTo(o.x - 9, o.y - o.h / 2 + 5); ctx.closePath(); ctx.fill();
   ctx.beginPath(); ctx.moveTo(o.x - 9, o.y + o.h / 2 + 4); ctx.lineTo(o.x, o.y + o.h / 2 + 13); ctx.lineTo(o.x + 9, o.y + o.h / 2 + 4); ctx.lineTo(o.x + 9, o.y + o.h / 2 - 5); ctx.lineTo(o.x - 9, o.y + o.h / 2 - 5); ctx.closePath(); ctx.fill();
 }
@@ -393,8 +422,8 @@ function drawLaser(o) {
 function drawRocket() {
   const x = rocket.x * width;
   const y = rocket.y * height;
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rocket.tilt * 0.45);
-  ctx.shadowBlur = 26; ctx.shadowColor = '#ff9945';
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rocket.tilt * 0.58);
+  ctx.shadowBlur = 26; ctx.shadowColor = '#fa811e';
   ctx.fillStyle = '#ffb43d';
   ctx.beginPath(); ctx.moveTo(-22, -6); ctx.lineTo(-48, 0); ctx.lineTo(-22, 6); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#fff0a8';
