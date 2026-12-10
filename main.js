@@ -151,20 +151,20 @@ function spawnObstacle(x = width + 100) {
   const obstacleTooClose = obstacles.some((obstacle) => obstacle.x > -130 && Math.abs(obstacle.x - x) < minimumSpawnGap);
   if (obstacleTooClose) return false;
 
-  const difficulty = 1 - Math.exp(-elapsed / 140);
+  const difficulty = 1 - Math.exp(-elapsed / 120);
   const pattern = obstaclePatterns[patternIndex % obstaclePatterns.length];
   patternIndex += 1;
-  const gap = pattern.gapRatio ? Math.max(pattern.gapRatio * height - difficulty * 28, 94) : 0;
+  const gap = pattern.gapRatio ? Math.max(pattern.gapRatio * height - difficulty * 34, 90) : 0;
   const center = pattern.center ?? 0.5;
 
   if (pattern.type === 'gate') {
     obstacles.push({ id: nextObstacleId++, type: 'gate', x, gapY: center * height, gap, w: 50 });
   } else if (pattern.type === 'spike') {
-    obstacles.push({ id: nextObstacleId++, type: 'spike', x, y: pattern.edge === 'top' ? 0 : height - 42, edge: pattern.edge, w: 70, h: pattern.heightRatio * height + difficulty * 25 });
+    obstacles.push({ id: nextObstacleId++, type: 'spike', x, y: pattern.edge === 'top' ? 0 : height - 42, edge: pattern.edge, w: 70, h: pattern.heightRatio * height + difficulty * 30 });
   } else if (pattern.type === 'asteroid') {
-    obstacles.push({ id: nextObstacleId++, type: 'asteroid', x, y: pattern.y * height, r: pattern.radius + difficulty * 5, spin: 0 });
+    obstacles.push({ id: nextObstacleId++, type: 'asteroid', x, y: pattern.y * height, r: pattern.radius + difficulty * 6, spin: 0 });
   } else if (pattern.type === 'laser') {
-    obstacles.push({ id: nextObstacleId++, type: 'laser', x, y: center * height, w: 30, h: pattern.heightRatio * height + difficulty * 30, phase: 0 });
+    obstacles.push({ id: nextObstacleId++, type: 'laser', x, y: center * height, w: 30, h: pattern.heightRatio * height + difficulty * 36, phase: 0 });
   }
   return true;
 }
@@ -179,12 +179,12 @@ function loop(now) {
 
 function update(dt) {
   elapsed += dt;
-  const speed = 290 + Math.min(elapsed * 1.8, 210);
+  const speed = 305 + Math.min(elapsed * 1.95, 225);
   const distancePerSecond = speed / 29;
   distance += distancePerSecond * dt;
   scroll += speed * dt;
   spawnClock += dt;
-  const spawnEvery = Math.max(0.5, 0.95 - elapsed / 500);
+  const spawnEvery = Math.max(0.47, 0.9 - elapsed / 520);
   if (spawnClock > spawnEvery) {
     spawnClock = 0;
     spawnObstacle();
